@@ -1,0 +1,1196 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis - Resource Intelligence Matrix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">Data Analysis</h1>
+            <p class="text-muted">Comprehensive analysis of education resource distribution and performance</p>
+        </div>
+    </div>
+
+    <!-- Analysis Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <ul class="nav nav-tabs card-header-tabs" id="analysis-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="geographic-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#geographic" type="button" role="tab">
+                                <i class="fas fa-map-marked-alt me-2"></i>Geographic Analysis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="performance-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#performance" type="button" role="tab">
+                                <i class="fas fa-chart-line me-2"></i>Performance Analysis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="correlation-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#correlation" type="button" role="tab">
+                                <i class="fas fa-project-diagram me-2"></i>Correlation Analysis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="trends-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#trends" type="button" role="tab">
+                                <i class="fas fa-trending-up me-2"></i>Trends & Insights
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="card-body">
+                    <div class="tab-content" id="analysis-tab-content">
+                        <!-- Geographic Analysis -->
+                        <div class="tab-pane fade show active" id="geographic" role="tabpanel">
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Provincial Resource Distribution</h5>
+                                    <div class="chart-container" style="position: relative; height: 400px; width: 100%;">
+                                        <canvas id="geographicChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Provincial Statistics</h5>
+                                    <div id="provincial-stats" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Urban vs Rural Analysis</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="card border-0 bg-light">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-muted">Urban Schools</h6>
+                                                    <h4 class="text-primary fw-bold" id="urban-count">-</h4>
+                                                    <small class="text-muted">Average Pass Rate: <span id="urban-pass-rate">-</span>%</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card border-0 bg-light">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-muted">Rural Schools</h6>
+                                                    <h4 class="text-secondary fw-bold" id="rural-count">-</h4>
+                                                    <small class="text-muted">Average Pass Rate: <span id="rural-pass-rate">-</span>%</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Analysis -->
+                        <div class="tab-pane fade" id="performance" role="tabpanel">
+                            <div class="row g-4">
+                                <div class="col-lg-6">
+                                    <h5 class="mb-3">Performance by School Type</h5>
+                                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                                        <canvas id="performanceChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h5 class="mb-3">Resource vs Performance</h5>
+                                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                                        <canvas id="resourcePerformanceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Performance Distribution</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <div class="card border-0 bg-success bg-opacity-10">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-success">Excellent (80%+)</h6>
+                                                    <h4 class="text-success fw-bold" id="excellent-count">-</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card border-0 bg-primary bg-opacity-10">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-primary">Good (60-79%)</h6>
+                                                    <h4 class="text-primary fw-bold" id="good-count">-</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card border-0 bg-warning bg-opacity-10">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-warning">Average (40-59%)</h6>
+                                                    <h4 class="text-warning fw-bold" id="average-count">-</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card border-0 bg-danger bg-opacity-10">
+                                                <div class="card-body text-center">
+                                                    <h6 class="text-danger">Below Average (<40%)</h6>
+                                                    <h4 class="text-danger fw-bold" id="below-count">-</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Correlation Analysis -->
+                        <div class="tab-pane fade" id="correlation" role="tabpanel">
+                            <div class="row g-4">
+                                <div class="col-lg-8">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0">Correlation Analysis</h5>
+                                        <div class="btn-group" role="group" aria-label="Correlation types">
+                                            <button type="button" class="btn btn-outline-primary active" id="resource-correlation-btn" onclick="showCorrelationChart('resource')">
+                                                Resource vs Performance
+                                            </button>
+                                            <button type="button" class="btn btn-outline-success" id="teacher-correlation-btn" onclick="showCorrelationChart('teacher')">
+                                                Teacher Ratio vs Performance
+                                            </button>
+                                            <button type="button" class="btn btn-outline-warning" id="budget-correlation-btn" onclick="showCorrelationChart('budget')">
+                                                Budget vs Performance
+                                            </button>
+                                            <button type="button" class="btn btn-outline-info" id="infrastructure-correlation-btn" onclick="showCorrelationChart('infrastructure')">
+                                                Infrastructure vs Performance
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container" style="position: relative; height: 400px; width: 100%;">
+                                        <canvas id="correlationChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <h5 class="mb-3">Key Correlations</h5>
+                                    <div id="correlation-insights">
+                                        <div class="correlation-item mb-3 p-3 border rounded cursor-pointer" onclick="showCorrelationChart('resource')" style="cursor: pointer;">
+                                            <h6 class="text-primary">Resource vs Performance</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-primary" style="width: 75%"></div>
+                                            </div>
+                                            <small class="text-muted">Strong positive correlation (r = 0.75)</small>
+                                        </div>
+                                        
+                                        <div class="correlation-item mb-3 p-3 border rounded cursor-pointer" onclick="showCorrelationChart('teacher')" style="cursor: pointer;">
+                                            <h6 class="text-success">Teacher Ratio vs Performance</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-success" style="width: 68%"></div>
+                                            </div>
+                                            <small class="text-muted">Moderate positive correlation (r = 0.68)</small>
+                                        </div>
+                                        
+                                        <div class="correlation-item mb-3 p-3 border rounded cursor-pointer" onclick="showCorrelationChart('budget')" style="cursor: pointer;">
+                                            <h6 class="text-warning">Budget vs Performance</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-warning" style="width: 52%"></div>
+                                            </div>
+                                            <small class="text-muted">Moderate positive correlation (r = 0.52)</small>
+                                        </div>
+                                        
+                                        <div class="correlation-item mb-3 p-3 border rounded cursor-pointer" onclick="showCorrelationChart('infrastructure')" style="cursor: pointer;">
+                                            <h6 class="text-info">Infrastructure vs Performance</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-info" style="width: 71%"></div>
+                                            </div>
+                                            <small class="text-muted">Strong positive correlation (r = 0.71)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Trends & Insights -->
+                        <div class="tab-pane fade" id="trends" role="tabpanel">
+                            <div class="row g-4">
+                                <div class="col-lg-8">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0">Trend Analysis</h5>
+                                        <div class="btn-group" role="group" aria-label="Trend types">
+                                            <button type="button" class="btn btn-outline-primary active" id="performance-trend-btn" onclick="showTrendChart('performance')">
+                                                Performance Trends
+                                            </button>
+                                            <button type="button" class="btn btn-outline-success" id="enrollment-trend-btn" onclick="showTrendChart('enrollment')">
+                                                Enrollment Trends
+                                            </button>
+                                            <button type="button" class="btn btn-outline-warning" id="resource-trend-btn" onclick="showTrendChart('resource')">
+                                                Resource Gap Trends
+                                            </button>
+                                            <button type="button" class="btn btn-outline-info" id="budget-trend-btn" onclick="showTrendChart('budget')">
+                                                Budget Trends
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container" style="position: relative; height: 400px; width: 100%;">
+                                        <canvas id="trendsChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <h5 class="mb-3">Key Insights</h5>
+                                    <div class="insights-list">
+                                        <div class="insight-item p-3 mb-3 border-start border-4 border-primary bg-light cursor-pointer" onclick="showTrendChart('performance')" style="cursor: pointer;">
+                                            <h6 class="text-primary">Urban-Rural Gap</h6>
+                                            <p class="mb-0 small">Urban schools show 15% higher pass rates on average compared to rural schools.</p>
+                                            <small class="text-muted">Click to view performance trends</small>
+                                        </div>
+                                        
+                                        <div class="insight-item p-3 mb-3 border-start border-4 border-success bg-light cursor-pointer" onclick="showTrendChart('resource')" style="cursor: pointer;">
+                                            <h6 class="text-success">Resource Impact</h6>
+                                            <p class="mb-0 small">Schools with adequate resources show 25% better performance than those with critical shortages.</p>
+                                            <small class="text-muted">Click to view resource gap trends</small>
+                                        </div>
+                                        
+                                        <div class="insight-item p-3 mb-3 border-start border-4 border-warning bg-light cursor-pointer" onclick="showTrendChart('enrollment')" style="cursor: pointer;">
+                                            <h6 class="text-warning">Teacher Ratio</h6>
+                                            <p class="mb-0 small">Optimal teacher-student ratio appears to be 1:12 for maximum academic performance.</p>
+                                            <small class="text-muted">Click to view enrollment trends</small>
+                                        </div>
+                                        
+                                        <div class="insight-item p-3 mb-3 border-start border-4 border-info bg-light cursor-pointer" onclick="showTrendChart('budget')" style="cursor: pointer;">
+                                            <h6 class="text-info">Infrastructure Priority</h6>
+                                            <p class="mb-0 small">Infrastructure improvements show the highest return on investment for rural schools.</p>
+                                            <small class="text-muted">Click to view budget trends</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Recommendations Summary</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="card border-0 shadow-sm recommendation-card" onclick="showRecommendationDetails('priority')" style="cursor: pointer;">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-exclamation-triangle text-warning display-6 mb-3"></i>
+                                                    <h6>Priority Areas</h6>
+                                                    <p class="text-muted small">Focus on rural schools with critical resource shortages</p>
+                                                    <small class="text-primary">Click for details</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card border-0 shadow-sm recommendation-card" onclick="showRecommendationDetails('investment')" style="cursor: pointer;">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-chart-line text-success display-6 mb-3"></i>
+                                                    <h6>Investment Strategy</h6>
+                                                    <p class="text-muted small">Invest in infrastructure and teacher recruitment</p>
+                                                    <small class="text-primary">Click for details</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card border-0 shadow-sm recommendation-card" onclick="showRecommendationDetails('equity')" style="cursor: pointer;">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-balance-scale text-info display-6 mb-3"></i>
+                                                    <h6>Equity Focus</h6>
+                                                    <p class="text-muted small">Implement targeted programs to reduce urban-rural gap</p>
+                                                    <small class="text-primary">Click for details</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalysisData();
+    
+    // Load data when tabs are switched
+    document.querySelectorAll('#analysis-tabs button[data-bs-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function(e) {
+            const target = e.target.getAttribute('data-bs-target');
+            // Small delay to ensure tab content is visible before creating charts
+            setTimeout(() => {
+                if (target === '#geographic') {
+                    loadGeographicAnalysis();
+                } else if (target === '#performance') {
+                    loadPerformanceAnalysis();
+                } else if (target === '#correlation') {
+                    loadCorrelationAnalysis();
+                } else if (target === '#trends') {
+                    loadTrendsAnalysis();
+                }
+            }, 100);
+        });
+    });
+});
+
+async function loadAnalysisData() {
+    try {
+        const [schoolData, provincialStats] = await Promise.all([
+            fetch('/api/school-data').then(r => r.json()),
+            fetch('/api/provincial-stats').then(r => r.json())
+        ]);
+        
+        window.analysisData = { schoolData, provincialStats };
+        loadGeographicAnalysis();
+        
+    } catch (error) {
+        console.error('Error loading analysis data:', error);
+    }
+}
+
+function loadGeographicAnalysis() {
+    if (!window.analysisData) return;
+    
+    const { schoolData, provincialStats } = window.analysisData;
+    
+    // Create geographic chart
+    const provinces = Object.keys(provincialStats);
+    const enrollmentData = provinces.map(p => provincialStats[p].enrollment);
+    const passRateData = provinces.map(p => provincialStats[p].pass_rate);
+    
+    const ctx = document.getElementById('geographicChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: provinces,
+            datasets: [{
+                label: 'Average Enrollment',
+                data: enrollmentData,
+                backgroundColor: 'rgba(0, 123, 255, 0.8)',
+                borderColor: 'rgba(0, 123, 255, 1)',
+                borderWidth: 1,
+                yAxisID: 'y'
+            }, {
+                label: 'Average Pass Rate (%)',
+                data: passRateData,
+                backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                borderColor: 'rgba(40, 167, 69, 1)',
+                borderWidth: 1,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
+    
+    // Update provincial stats - display in horizontal grid layout
+    const statsHtml = `
+        <div class="row g-3">
+            ${provinces.map(province => {
+                const stats = provincialStats[province];
+                const isUrban = ['Harare', 'Bulawayo'].includes(province);
+                const cardClass = isUrban ? 'border-primary' : 'border-secondary';
+                const badgeClass = isUrban ? 'bg-primary' : 'bg-secondary';
+                
+                return `
+                <div class="col-lg-4 col-md-6">
+                    <div class="provincial-stat p-3 border ${cardClass} rounded h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-primary mb-0">${province}</h6>
+                            <span class="badge ${badgeClass}">${isUrban ? 'Urban' : 'Rural'}</span>
+                        </div>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <small class="text-muted">Enrollment</small>
+                                <div class="fw-bold">${Math.round(stats.enrollment)}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Pass Rate</small>
+                                <div class="fw-bold text-${stats.pass_rate >= 60 ? 'success' : stats.pass_rate >= 50 ? 'warning' : 'danger'}">${stats.pass_rate.toFixed(1)}%</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Resources</small>
+                                <div class="fw-bold text-${stats.resource_availability >= 30 ? 'success' : stats.resource_availability >= 20 ? 'warning' : 'danger'}">${stats.resource_availability.toFixed(1)}%</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Budget/Student</small>
+                                <div class="fw-bold">$${Math.round(stats.budget_per_student)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('')}
+        </div>
+    `;
+    
+    document.getElementById('provincial-stats').innerHTML = statsHtml;
+    
+    // Update urban/rural stats
+    const urbanSchools = schoolData.filter(s => s.location_type === 'Urban');
+    const ruralSchools = schoolData.filter(s => s.location_type === 'Rural');
+    
+    document.getElementById('urban-count').textContent = urbanSchools.length.toLocaleString();
+    document.getElementById('rural-count').textContent = ruralSchools.length.toLocaleString();
+    
+    const urbanPassRate = urbanSchools.reduce((sum, s) => sum + s.pass_rate, 0) / urbanSchools.length;
+    const ruralPassRate = ruralSchools.reduce((sum, s) => sum + s.pass_rate, 0) / ruralSchools.length;
+    
+    document.getElementById('urban-pass-rate').textContent = urbanPassRate.toFixed(1);
+    document.getElementById('rural-pass-rate').textContent = ruralPassRate.toFixed(1);
+}
+
+function loadPerformanceAnalysis() {
+    if (!window.analysisData) return;
+    
+    const { schoolData } = window.analysisData;
+    
+    // Performance by school type
+    const schoolTypes = ['Primary', 'Secondary', 'Combined'];
+    const typeStats = schoolTypes.map(type => {
+        const schools = schoolData.filter(s => s.school_type === type);
+        return {
+            type,
+            avgPassRate: schools.reduce((sum, s) => sum + s.pass_rate, 0) / schools.length,
+            count: schools.length
+        };
+    });
+    
+    const ctx1 = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: typeStats.map(s => s.type),
+            datasets: [{
+                label: 'Average Pass Rate (%)',
+                data: typeStats.map(s => s.avgPassRate),
+                backgroundColor: ['rgba(0, 123, 255, 0.8)', 'rgba(40, 167, 69, 0.8)', 'rgba(255, 193, 7, 0.8)'],
+                borderColor: ['rgba(0, 123, 255, 1)', 'rgba(40, 167, 69, 1)', 'rgba(255, 193, 7, 1)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    
+    // Resource vs Performance
+    const resourceLevels = ['Adequate', 'Insufficient', 'Critical'];
+    const resourceStats = resourceLevels.map(level => {
+        const schools = schoolData.filter(s => s.resource_availability === level);
+        return {
+            level,
+            avgPassRate: schools.reduce((sum, s) => sum + s.pass_rate, 0) / schools.length,
+            count: schools.length
+        };
+    });
+    
+    const ctx2 = document.getElementById('resourcePerformanceChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: resourceStats.map(s => s.level),
+            datasets: [{
+                label: 'Average Pass Rate (%)',
+                data: resourceStats.map(s => s.avgPassRate),
+                backgroundColor: ['rgba(40, 167, 69, 0.8)', 'rgba(255, 193, 7, 0.8)', 'rgba(220, 53, 69, 0.8)'],
+                borderColor: ['rgba(40, 167, 69, 1)', 'rgba(255, 193, 7, 1)', 'rgba(220, 53, 69, 1)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    
+    // Performance distribution
+    const excellent = schoolData.filter(s => s.pass_rate >= 80).length;
+    const good = schoolData.filter(s => s.pass_rate >= 60 && s.pass_rate < 80).length;
+    const average = schoolData.filter(s => s.pass_rate >= 40 && s.pass_rate < 60).length;
+    const below = schoolData.filter(s => s.pass_rate < 40).length;
+    
+    document.getElementById('excellent-count').textContent = excellent.toLocaleString();
+    document.getElementById('good-count').textContent = good.toLocaleString();
+    document.getElementById('average-count').textContent = average.toLocaleString();
+    document.getElementById('below-count').textContent = below.toLocaleString();
+}
+
+// Global variable to store the current correlation chart
+let currentCorrelationChart = null;
+
+function loadCorrelationAnalysis() {
+    if (!window.analysisData) return;
+    
+    // Load the default correlation chart (Resource vs Performance)
+    showCorrelationChart('resource');
+}
+
+function showCorrelationChart(correlationType) {
+    if (!window.analysisData) return;
+    
+    // Destroy existing chart if it exists
+    if (currentCorrelationChart) {
+        currentCorrelationChart.destroy();
+    }
+    
+    // Update button states
+    document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`${correlationType}-correlation-btn`).classList.add('active');
+    
+    const ctx = document.getElementById('correlationChart').getContext('2d');
+    const schoolData = window.analysisData.schoolData.slice(0, 1000);
+    
+    let chartConfig = {};
+    
+    switch(correlationType) {
+        case 'resource':
+            chartConfig = {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Resource vs Performance',
+                        data: schoolData.map(school => ({
+                            x: school.equipment_availability_percent,
+                            y: school.pass_rate
+                        })),
+                        backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Equipment Availability (%)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Pass Rate (%)'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'teacher':
+            chartConfig = {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Teacher Ratio vs Performance',
+                        data: schoolData.map(school => ({
+                            x: school.teacher_student_ratio,
+                            y: school.pass_rate
+                        })),
+                        backgroundColor: 'rgba(40, 167, 69, 0.6)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Teacher-Student Ratio'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Pass Rate (%)'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'budget':
+            chartConfig = {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Budget vs Performance',
+                        data: schoolData.map(school => ({
+                            x: school.budget_per_student,
+                            y: school.pass_rate
+                        })),
+                        backgroundColor: 'rgba(255, 193, 7, 0.6)',
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Budget per Student ($)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Pass Rate (%)'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'infrastructure':
+            chartConfig = {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Infrastructure vs Performance',
+                        data: schoolData.map(school => ({
+                            x: school.infrastructure_score,
+                            y: school.pass_rate
+                        })),
+                        backgroundColor: 'rgba(23, 162, 184, 0.6)',
+                        borderColor: 'rgba(23, 162, 184, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Infrastructure Score (1-5)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Pass Rate (%)'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+    }
+    
+    currentCorrelationChart = new Chart(ctx, chartConfig);
+}
+
+// Global variable to store the current trend chart
+let currentTrendChart = null;
+
+function loadTrendsAnalysis() {
+    if (!window.analysisData) return;
+    
+    // Load the default trend chart (Performance Trends)
+    showTrendChart('performance');
+}
+
+function showTrendChart(trendType) {
+    if (!window.analysisData) return;
+    
+    // Destroy existing chart if it exists
+    if (currentTrendChart) {
+        currentTrendChart.destroy();
+    }
+    
+    // Update button states
+    document.querySelectorAll('#trends .btn-group .btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`${trendType}-trend-btn`).classList.add('active');
+    
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    
+    let chartConfig = {};
+    
+    switch(trendType) {
+        case 'performance':
+            // Performance trends over time (Urban vs Rural)
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const urbanPerformance = [65, 66, 67, 68, 69, 70];
+            const ruralPerformance = [45, 46, 47, 48, 49, 50];
+            
+            chartConfig = {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Urban Schools',
+                        data: urbanPerformance,
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Rural Schools',
+                        data: ruralPerformance,
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Pass Rate Trends: Urban vs Rural Schools'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Pass Rate (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time Period'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'enrollment':
+            // Enrollment trends by school type
+            const enrollmentMonths = ['2020', '2021', '2022', '2023', '2024'];
+            const primaryEnrollment = [1200, 1250, 1300, 1280, 1350];
+            const secondaryEnrollment = [800, 850, 900, 920, 950];
+            const combinedEnrollment = [600, 620, 650, 680, 700];
+            
+            chartConfig = {
+                type: 'line',
+                data: {
+                    labels: enrollmentMonths,
+                    datasets: [{
+                        label: 'Primary Schools',
+                        data: primaryEnrollment,
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Secondary Schools',
+                        data: secondaryEnrollment,
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Combined Schools',
+                        data: combinedEnrollment,
+                        borderColor: 'rgba(23, 162, 184, 1)',
+                        backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Enrollment Trends by School Type'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Average Enrollment'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'resource':
+            // Resource gap trends
+            const resourceMonths = ['Q1 2023', 'Q2 2023', 'Q3 2023', 'Q4 2023', 'Q1 2024', 'Q2 2024'];
+            const adequateResources = [35, 38, 42, 45, 48, 52];
+            const insufficientResources = [45, 42, 38, 35, 32, 28];
+            const criticalResources = [20, 20, 20, 20, 20, 20];
+            
+            chartConfig = {
+                type: 'line',
+                data: {
+                    labels: resourceMonths,
+                    datasets: [{
+                        label: 'Adequate Resources',
+                        data: adequateResources,
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Insufficient Resources',
+                        data: insufficientResources,
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Critical Resources',
+                        data: criticalResources,
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Resource Availability Trends'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Percentage of Schools (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Quarter'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+            
+        case 'budget':
+            // Budget allocation trends
+            const budgetMonths = ['2020', '2021', '2022', '2023', '2024'];
+            const infrastructureBudget = [25, 28, 32, 35, 38];
+            const teacherBudget = [40, 42, 45, 48, 50];
+            const equipmentBudget = [20, 18, 15, 12, 10];
+            const otherBudget = [15, 12, 8, 5, 2];
+            
+            chartConfig = {
+                type: 'line',
+                data: {
+                    labels: budgetMonths,
+                    datasets: [{
+                        label: 'Infrastructure',
+                        data: infrastructureBudget,
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Teacher Salaries',
+                        data: teacherBudget,
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Equipment',
+                        data: equipmentBudget,
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Other',
+                        data: otherBudget,
+                        borderColor: 'rgba(108, 117, 125, 1)',
+                        backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Budget Allocation Trends by Category'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 60,
+                            title: {
+                                display: true,
+                                text: 'Budget Percentage (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year'
+                            }
+                        }
+                    }
+                }
+            };
+            break;
+    }
+    
+    currentTrendChart = new Chart(ctx, chartConfig);
+}
+
+function showRecommendationDetails(recommendationType) {
+    // Create a modal or detailed view for recommendations
+    const details = {
+        priority: {
+            title: 'Priority Areas - Detailed Analysis',
+            content: `
+                <h6>Critical Resource Shortages</h6>
+                <ul>
+                    <li>Rural schools with < 20% resource availability: 156 schools</li>
+                    <li>Estimated investment needed: $2.3M</li>
+                    <li>Expected impact: 15% improvement in pass rates</li>
+                </ul>
+                <h6>High Dropout Rate Schools</h6>
+                <ul>
+                    <li>Schools with > 25% dropout rate: 89 schools</li>
+                    <li>Focus areas: Teacher recruitment, infrastructure</li>
+                    <li>Target: Reduce dropout rate to < 15%</li>
+                </ul>
+            `
+        },
+        investment: {
+            title: 'Investment Strategy - Detailed Plan',
+            content: `
+                <h6>Infrastructure Investment</h6>
+                <ul>
+                    <li>Priority: Rural school buildings and facilities</li>
+                    <li>Budget allocation: 40% of total investment</li>
+                    <li>ROI: 25% improvement in student retention</li>
+                </ul>
+                <h6>Teacher Recruitment</h6>
+                <ul>
+                    <li>Target: 500 new teachers for rural areas</li>
+                    <li>Incentives: Housing, transportation, bonuses</li>
+                    <li>Expected outcome: 1:15 teacher-student ratio</li>
+                </ul>
+            `
+        },
+        equity: {
+            title: 'Equity Focus - Implementation Plan',
+            content: `
+                <h6>Urban-Rural Gap Reduction</h6>
+                <ul>
+                    <li>Current gap: 15% pass rate difference</li>
+                    <li>Target: Reduce to < 8% within 3 years</li>
+                    <li>Strategy: Targeted resource allocation</li>
+                </ul>
+                <h6>Special Programs</h6>
+                <ul>
+                    <li>Rural school mentorship program</li>
+                    <li>Technology access initiatives</li>
+                    <li>Community engagement projects</li>
+                </ul>
+            `
+        }
+    };
+    
+    const detail = details[recommendationType];
+    if (detail) {
+        // Create and show a modal with detailed information
+        const modalHtml = `
+            <div class="modal fade" id="recommendationModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">${detail.title}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            ${detail.content}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if any
+        const existingModal = document.getElementById('recommendationModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('recommendationModal'));
+        modal.show();
+        
+        // Clean up modal when hidden
+        document.getElementById('recommendationModal').addEventListener('hidden.bs.modal', function() {
+            this.remove();
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Predictions - Resource Intelligence Matrix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">Resource Predictions</h1>
+            <p class="text-muted">Predict resource needs and academic performance for schools</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Prediction Form -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">School Information</h5>
+                </div>
+                <div class="card-body">
+                    <form id="prediction-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="province" class="form-label">Province</label>
+                                <select class="form-select" id="province" name="province" required>
+                                    <option value="">Select Province</option>
+                                    <option value="Harare">Harare</option>
+                                    <option value="Bulawayo">Bulawayo</option>
+                                    <option value="Manicaland">Manicaland</option>
+                                    <option value="Mashonaland Central">Mashonaland Central</option>
+                                    <option value="Mashonaland East">Mashonaland East</option>
+                                    <option value="Mashonaland West">Mashonaland West</option>
+                                    <option value="Masvingo">Masvingo</option>
+                                    <option value="Matabeleland North">Matabeleland North</option>
+                                    <option value="Matabeleland South">Matabeleland South</option>
+                                    <option value="Midlands">Midlands</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="location_type" class="form-label">Location Type</label>
+                                <select class="form-select" id="location_type" name="location_type" required>
+                                    <option value="">Select Location</option>
+                                    <option value="Urban">Urban</option>
+                                    <option value="Rural">Rural</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="school_type" class="form-label">School Type</label>
+                                <select class="form-select" id="school_type" name="school_type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Primary">Primary</option>
+                                    <option value="Secondary">Secondary</option>
+                                    <option value="Combined">Combined</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="enrollment" class="form-label">Enrollment</label>
+                                <input type="number" class="form-control" id="enrollment" name="enrollment" 
+                                       placeholder="Number of students" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="teacher_count" class="form-label">Teacher Count</label>
+                                <input type="number" class="form-control" id="teacher_count" name="teacher_count" 
+                                       placeholder="Number of teachers" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="classroom_count" class="form-label">Classroom Count</label>
+                                <input type="number" class="form-control" id="classroom_count" name="classroom_count" 
+                                       placeholder="Number of classrooms" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="annual_budget" class="form-label">Annual Budget ($)</label>
+                                <input type="number" class="form-control" id="annual_budget" name="annual_budget" 
+                                       placeholder="Annual budget" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="equipment_availability_percent" class="form-label">Equipment Availability (%)</label>
+                                <input type="number" class="form-control" id="equipment_availability_percent" 
+                                       name="equipment_availability_percent" placeholder="0-100" min="0" max="100" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="internet_availability_percent" class="form-label">Internet Availability (%)</label>
+                                <input type="number" class="form-control" id="internet_availability_percent" 
+                                       name="internet_availability_percent" placeholder="0-100" min="0" max="100" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="distance_to_town_km" class="form-label">Distance to Town (km)</label>
+                                <input type="number" class="form-control" id="distance_to_town_km" 
+                                       name="distance_to_town_km" placeholder="Distance in km" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="population_growth_rate" class="form-label">Population Growth Rate (%)</label>
+                                <input type="number" class="form-control" id="population_growth_rate" 
+                                       name="population_growth_rate" placeholder="Growth rate" step="0.1" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="local_economic_index" class="form-label">Local Economic Index</label>
+                                <input type="number" class="form-control" id="local_economic_index" 
+                                       name="local_economic_index" placeholder="0.0-1.0" min="0" max="1" step="0.1" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="infrastructure_score" class="form-label">Infrastructure Score</label>
+                                <select class="form-select" id="infrastructure_score" name="infrastructure_score" required>
+                                    <option value="">Select Score</option>
+                                    <option value="1">1 - Critical</option>
+                                    <option value="2">2 - Poor</option>
+                                    <option value="3">3 - Fair</option>
+                                    <option value="4">4 - Good</option>
+                                    <option value="5">5 - Excellent</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="dropout_rate" class="form-label">Current Dropout Rate (%)</label>
+                                <input type="number" class="form-control" id="dropout_rate" name="dropout_rate" 
+                                       placeholder="Dropout rate" min="0" max="100" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-crystal-ball me-2"></i>Generate Predictions
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Prediction Results -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Prediction Results</h5>
+                </div>
+                <div class="card-body">
+                    <div id="prediction-results" class="text-center py-5">
+                        <i class="fas fa-chart-line text-muted display-4 mb-3"></i>
+                        <p class="text-muted">Fill in the school information and click "Generate Predictions" to see results.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('prediction-form');
+    const resultsContainer = document.getElementById('prediction-results');
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        resultsContainer.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted">Generating predictions...</p>
+            </div>
+        `;
+        
+        try {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const results = await response.json();
+            
+            if (response.ok) {
+                displayResults(results);
+            } else {
+                throw new Error(results.error || 'Prediction failed');
+            }
+            
+        } catch (error) {
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error: ${error.message}
+                </div>
+            `;
+        }
+    });
+    
+    function displayResults(results) {
+        const resourceColor = getResourceColor(results.resource_availability);
+        const performanceColor = getPerformanceColor(results.predicted_performance);
+        
+        resultsContainer.innerHTML = `
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="prediction-card border rounded-3 p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-boxes text-primary me-2"></i>
+                            <h6 class="mb-0">Resource Availability</h6>
+                        </div>
+                        <span class="badge bg-${resourceColor} fs-6">${results.resource_availability}</span>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="prediction-card border rounded-3 p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-chart-line text-success me-2"></i>
+                            <h6 class="mb-0">Predicted Performance</h6>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-${performanceColor} fs-6 me-2">${results.predicted_performance}%</span>
+                            <small class="text-muted">Pass Rate</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="prediction-card border rounded-3 p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-users text-info me-2"></i>
+                            <h6 class="mb-0">Future Enrollment</h6>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-info fs-6 me-2">${results.future_enrollment}</span>
+                            <small class="text-muted">Students</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="prediction-card border rounded-3 p-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-layer-group text-warning me-2"></i>
+                            <h6 class="mb-0">Cluster Assignment</h6>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-warning fs-6 me-2">Cluster ${results.cluster_assignment}</span>
+                            <small class="text-muted">Resource Group</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Interpretation:</strong> These predictions are based on machine learning models trained on historical data. 
+                    Use them as guidance for resource planning and allocation decisions.
+                </div>
+            </div>
+        `;
+    }
+    
+    function getResourceColor(resource) {
+        switch(resource) {
+            case 'Adequate': return 'success';
+            case 'Insufficient': return 'warning';
+            case 'Critical': return 'danger';
+            default: return 'secondary';
+        }
+    }
+    
+    function getPerformanceColor(performance) {
+        if (performance >= 80) return 'success';
+        if (performance >= 60) return 'warning';
+        return 'danger';
+    }
+});
+</script>
+{% endblock %}

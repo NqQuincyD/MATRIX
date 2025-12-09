@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Resource Intelligence Matrix{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Optimised Resource Intelligence Matrix</h1>
+                <p class="lead mb-4">Transforming Zimbabwe's education system through data-driven resource allocation and predictive analytics.</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>View Dashboard
+                    </a>
+                    <a href="{{ url_for('predictions') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-crystal-ball me-2"></i>Make Predictions
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    <i class="fas fa-graduation-cap display-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Statistics Section -->
+<section class="stats-section bg-light py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-primary" id="total-schools">10,000</h3>
+                    <p class="text-muted">Schools Analyzed</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-success" id="provinces-covered">10</h3>
+                    <p class="text-muted">Provinces Covered</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-info" id="models-trained">4</h3>
+                    <p class="text-muted">ML Models Trained</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-warning" id="accuracy-rate">95%</h3>
+                    <p class="text-muted">Prediction Accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate statistics on scroll
+    const observerOptions = {
+        threshold: 0.5,
+        rootMargin: '0px 0px -100px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateNumbers();
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+    
+    const statsSection = document.querySelector('.stats-section');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+    
+    function animateNumbers() {
+        const numbers = [
+            { id: 'total-schools', target: 10000, duration: 2000 },
+            { id: 'provinces-covered', target: 10, duration: 1500 },
+            { id: 'models-trained', target: 4, duration: 1000 },
+            { id: 'accuracy-rate', target: 95, duration: 1800 }
+        ];
+        
+        numbers.forEach(({ id, target, duration }) => {
+            const element = document.getElementById(id);
+            if (element) {
+                animateNumber(element, target, duration);
+            }
+        });
+    }
+    
+    function animateNumber(element, target, duration) {
+        const start = 0;
+        const increment = target / (duration / 16);
+        let current = start;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            element.textContent = Math.floor(current).toLocaleString();
+        }, 16);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Optimization - Resource Intelligence Matrix{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">Resource Optimization</h1>
+            <p class="text-muted">Optimize budget allocation for maximum educational impact</p>
+        </div>
+    </div>
+
+    <!-- Budget Input -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Optimization Parameters</h5>
+                </div>
+                <div class="card-body">
+                    <form id="optimization-form">
+                        <div class="mb-3">
+                            <label for="budget" class="form-label">Available Budget ($)</label>
+                            <input type="number" class="form-control" id="budget" name="budget" 
+                                   placeholder="Enter budget amount" min="100000" required>
+                            <div class="form-text">Minimum budget: $100,000</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="optimization_goal" class="form-label">Optimization Goal</label>
+                            <select class="form-select" id="optimization_goal" name="optimization_goal">
+                                <option value="performance">Maximize Academic Performance</option>
+                                <option value="equity">Maximize Equity (Urban-Rural Balance)</option>
+                                <option value="efficiency">Maximize Resource Efficiency</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-cogs me-2"></i>Run Optimization
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Optimization Results</h5>
+                </div>
+                <div class="card-body">
+                    <div id="optimization-results" class="text-center py-5">
+                        <i class="fas fa-chart-pie text-muted display-4 mb-3"></i>
+                        <p class="text-muted">Enter budget parameters and click "Run Optimization" to see results.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optimization Summary -->
+    <div class="row mb-4" id="optimization-summary" style="display: none;">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Optimization Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-primary fw-bold" id="total-benefit">-</h4>
+                                <p class="text-muted mb-0">Total Benefit Score</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-success fw-bold" id="allocations-count">-</h4>
+                                <p class="text-muted mb-0">Schools Allocated</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-info fw-bold" id="budget-utilized">-</h4>
+                                <p class="text-muted mb-0">Budget Utilized</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-warning fw-bold" id="efficiency-score">-</h4>
+                                <p class="text-muted mb-0">Efficiency Score</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Allocations -->
+    <div class="row" id="allocations-table" style="display: none;">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Top Resource Allocations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>School ID</th>
+                                    <th>Province</th>
+                                    <th>Location</th>
+                                    <th>Resource Status</th>
+                                    <th>Pass Rate</th>
+                                    <th>Allocation ($)</th>
+                                    <th>Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allocations-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="row mt-4" id="optimization-recommendations" style="display: none;">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Optimization Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recommendations-content">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('optimization-form');
+    const resultsContainer = document.getElementById('optimization-results');
+    const summarySection = document.getElementById('optimization-summary');
+    const allocationsTable = document.getElementById('allocations-table');
+    const recommendationsSection = document.getElementById('optimization-recommendations');
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        resultsContainer.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted">Running optimization algorithm...</p>
+            </div>
+        `;
+        
+        // Hide other sections
+        summarySection.style.display = 'none';
+        allocationsTable.style.display = 'none';
+        recommendationsSection.style.display = 'none';
+        
+        try {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            const response = await fetch('/api/optimize', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const results = await response.json();
+            
+            if (response.ok) {
+                displayOptimizationResults(results, data.budget);
+                loadRecommendations();
+            } else {
+                throw new Error(results.error || 'Optimization failed');
+            }
+            
+        } catch (error) {
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error: ${error.message}
+                </div>
+            `;
+        }
+    });
+    
+    function displayOptimizationResults(results, budget) {
+        // Show success message
+        resultsContainer.innerHTML = `
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Optimization Complete!</strong> Successfully allocated resources to ${results.allocations_count} schools.
+            </div>
+        `;
+        
+        // Update summary
+        document.getElementById('total-benefit').textContent = Math.round(results.total_benefit).toLocaleString();
+        document.getElementById('allocations-count').textContent = results.allocations_count;
+        
+        const budgetUtilized = results.top_allocations.reduce((sum, alloc) => sum + alloc.allocation, 0);
+        document.getElementById('budget-utilized').textContent = '$' + Math.round(budgetUtilized).toLocaleString();
+        
+        const efficiency = (results.total_benefit / budgetUtilized * 100).toFixed(1);
+        document.getElementById('efficiency-score').textContent = efficiency + '%';
+        
+        // Show summary section
+        summarySection.style.display = 'block';
+        
+        // Populate allocations table
+        const tbody = document.getElementById('allocations-tbody');
+        tbody.innerHTML = results.top_allocations.map(alloc => `
+            <tr>
+                <td>${alloc.school_id}</td>
+                <td>${alloc.province}</td>
+                <td>
+                    <span class="badge bg-${alloc.location_type === 'Urban' ? 'primary' : 'secondary'}">
+                        ${alloc.location_type}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge bg-${getResourceBadgeColor(alloc.resource_availability)}">
+                        ${alloc.resource_availability}
+                    </span>
+                </td>
+                <td>${alloc.pass_rate.toFixed(1)}%</td>
+                <td>$${Math.round(alloc.allocation).toLocaleString()}</td>
+                <td>
+                    <span class="badge bg-${getPriorityColor(alloc.pass_rate, alloc.resource_availability)}">
+                        ${getPriority(alloc.pass_rate, alloc.resource_availability)}
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+        
+        // Show allocations table
+        allocationsTable.style.display = 'block';
+    }
+    
+    function getResourceBadgeColor(resource) {
+        switch(resource) {
+            case 'Adequate': return 'success';
+            case 'Insufficient': return 'warning';
+            case 'Critical': return 'danger';
+            default: return 'secondary';
+        }
+    }
+    
+    function getPriorityColor(passRate, resourceStatus) {
+        if (resourceStatus === 'Critical' && passRate < 50) return 'danger';
+        if (resourceStatus === 'Insufficient' || passRate < 60) return 'warning';
+        return 'success';
+    }
+    
+    function getPriority(passRate, resourceStatus) {
+        if (resourceStatus === 'Critical' && passRate < 50) return 'High';
+        if (resourceStatus === 'Insufficient' || passRate < 60) return 'Medium';
+        return 'Low';
+    }
+    
+    async function loadRecommendations() {
+        try {
+            const response = await fetch('/api/recommendations');
+            const recommendations = await response.json();
+            
+            if (recommendations.length > 0) {
+                const content = recommendations.map(rec => `
+                    <div class="recommendation-item border-bottom py-3">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                <span class="badge bg-${rec.priority === 'High' ? 'danger' : 'warning'} me-2">
+                                    ${rec.priority}
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">${rec.recommendation}</h6>
+                                <small class="text-muted">
+                                    Impact: ${rec.impact} | 
+                                    Estimated Cost: $${rec.cost_estimate.toLocaleString()}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('recommendations-content').innerHTML = content;
+                recommendationsSection.style.display = 'block';
+            }
+            
+        } catch (error) {
+            console.error('Error loading recommendations:', error);
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Resource Intelligence Matrix{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">Dashboard</h1>
+            <p class="text-muted">Overview of Zimbabwe's education resource allocation system</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-school text-primary fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Total Schools</h6>
+                            <h4 class="mb-0 fw-bold" id="total-schools">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-check-circle text-success fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Adequate Resources</h6>
+                            <h4 class="mb-0 fw-bold" id="adequate-resources">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-exclamation-triangle text-warning fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Critical Resources</h6>
+                            <h4 class="mb-0 fw-bold" id="critical-resources">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-chart-line text-info fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">Avg Pass Rate</h6>
+                            <h4 class="mb-0 fw-bold" id="avg-pass-rate">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Resource Distribution by Province</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="provincialChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Resource Availability</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="resourceChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Analysis -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Performance by Location</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="performanceChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Infrastructure Condition</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="infrastructureChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Recommendations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">Recent Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recommendations-list">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+});
+
+async function loadDashboardData() {
+    try {
+        // Load key metrics
+        const [schoolData, resourceDist, performanceData, recommendations] = await Promise.all([
+            fetch('/api/school-data').then(r => r.json()),
+            fetch('/api/resource-distribution').then(r => r.json()),
+            fetch('/api/performance-by-location').then(r => r.json()),
+            fetch('/api/recommendations').then(r => r.json())
+        ]);
+
+        // Update key metrics
+        updateKeyMetrics(schoolData, resourceDist, performanceData);
+        
+        // Create charts
+        createProvincialChart(schoolData);
+        createResourceChart(resourceDist);
+        createPerformanceChart(performanceData);
+        createInfrastructureChart(schoolData);
+        
+        // Load recommendations
+        displayRecommendations(recommendations);
+        
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+    }
+}
+
+function updateKeyMetrics(schoolData, resourceDist, performanceData) {
+    document.getElementById('total-schools').textContent = schoolData.length.toLocaleString();
+    
+    const adequate = resourceDist.Adequate || 0;
+    const critical = resourceDist.Critical || 0;
+    
+    document.getElementById('adequate-resources').textContent = adequate.toLocaleString();
+    document.getElementById('critical-resources').textContent = critical.toLocaleString();
+    
+    const avgPassRate = Object.values(performanceData).reduce((a, b) => a + b, 0) / Object.keys(performanceData).length;
+    document.getElementById('avg-pass-rate').textContent = avgPassRate.toFixed(1) + '%';
+}
+
+function createProvincialChart(schoolData) {
+    const provincialStats = {};
+    
+    schoolData.forEach(school => {
+        if (!provincialStats[school.province]) {
+            provincialStats[school.province] = { total: 0, adequate: 0 };
+        }
+        provincialStats[school.province].total++;
+        if (school.resource_availability === 'Adequate') {
+            provincialStats[school.province].adequate++;
+        }
+    });
+    
+    const provinces = Object.keys(provincialStats);
+    const adequateCounts = provinces.map(p => provincialStats[p].adequate);
+    const totalCounts = provinces.map(p => provincialStats[p].total);
+    
+    const ctx = document.getElementById('provincialChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: provinces,
+            datasets: [{
+                label: 'Adequate Resources',
+                data: adequateCounts,
+                backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                borderColor: 'rgba(40, 167, 69, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Total Schools',
+                data: totalCounts,
+                backgroundColor: 'rgba(0, 123, 255, 0.8)',
+                borderColor: 'rgba(0, 123, 255, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function createResourceChart(resourceDist) {
+    const ctx = document.getElementById('resourceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(resourceDist),
+            datasets: [{
+                data: Object.values(resourceDist),
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createPerformanceChart(performanceData) {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(performanceData),
+            datasets: [{
+                label: 'Average Pass Rate (%)',
+                data: Object.values(performanceData),
+                backgroundColor: [
+                    'rgba(0, 123, 255, 0.8)',
+                    'rgba(220, 53, 69, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(0, 123, 255, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+function createInfrastructureChart(schoolData) {
+    const infrastructureStats = {};
+    
+    schoolData.forEach(school => {
+        infrastructureStats[school.infrastructure_condition] = 
+            (infrastructureStats[school.infrastructure_condition] || 0) + 1;
+    });
+    
+    const ctx = document.getElementById('infrastructureChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(infrastructureStats),
+            datasets: [{
+                data: Object.values(infrastructureStats),
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(0, 123, 255, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(108, 117, 125, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(0, 123, 255, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(108, 117, 125, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function displayRecommendations(recommendations) {
+    const container = document.getElementById('recommendations-list');
+    
+    if (recommendations.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No recommendations available.</p>';
+        return;
+    }
+    
+    const html = recommendations.map(rec => `
+        <div class="recommendation-item border-bottom py-3">
+            <div class="d-flex align-items-start">
+                <div class="flex-shrink-0">
+                    <span class="badge bg-${rec.priority === 'High' ? 'danger' : 'warning'} me-2">
+                        ${rec.priority}
+                    </span>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1">${rec.recommendation}</h6>
+                    <small class="text-muted">
+                        Impact: ${rec.impact} | 
+                        Estimated Cost: $${rec.cost_estimate.toLocaleString()}
+                    </small>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    container.innerHTML = html;
+}
+</script>
+{% endblock %}
